@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "bindicator-";
-const CACHE_NAME = `${CACHE_PREFIX}shell-v20`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v21`;
 const SHELL_FILES = [
   "./",
   "./index.html",

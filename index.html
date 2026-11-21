@@ -196,15 +196,29 @@
     gap: 2px;
   }
 
-  .eyebrow {
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 10px;
+    white-space: nowrap;
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--purple);
-    margin: 0;
+    letter-spacing: 0.02em;
+    color: var(--subtitle);
   }
+  .breadcrumb .crumb-today {
+    color: var(--brand-contrast);
+    background: var(--brand);
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+  .breadcrumb .crumb-sep { opacity: 0.5; }
+  /* Mixed with the text colour so it stays legible in both themes. */
+  .breadcrumb .crumb-here { color: color-mix(in srgb, var(--purple) 55%, var(--text)); }
 
   h1 {
     font-family: 'Space Grotesk', -apple-system, sans-serif;
@@ -255,12 +269,31 @@
     overflow: hidden;
     transition: background 0.3s ease, border-color 0.3s ease;
   }
+  /* Week progress: empty track from Friday (day after collection), filling
+     in the accent colour up to Thursday night. The fill is clipped rather
+     than resized so a two-colour (recycling + black) gradient stays put. */
   .accent-bar {
-    height: 8px;
+    position: relative;
+    height: 10px;
     margin: -18px -18px 14px;
     border-bottom: 2px solid var(--line);
+    background: var(--border);
+  }
+  .accent-fill {
+    position: absolute;
+    inset: 0;
     background: var(--accent);
-    transition: background 0.3s ease;
+    clip-path: inset(0 var(--rest, 100%) 0 0);
+    transition: clip-path 0.4s ease, background 0.3s ease;
+  }
+  .accent-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos, 0%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--line);
   }
   .timeline {
     position: relative;
@@ -310,52 +343,14 @@
     gap: 14px;
     margin-bottom: 14px;
   }
-  .hero-progress-rail {
-    position: relative;
-    flex-shrink: 0;
-    width: 34px;
-    height: 130px;
-  }
-  .hpr-track {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    height: 108px;
-    width: 2px;
-    background: var(--border);
-    transform: translateX(-50%);
-  }
-  .hpr-fill {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 2px;
-    background: var(--accent-solid);
-    transform: translateX(-50%);
-    transition: height 0.4s ease, background 0.3s ease;
-  }
-  .hpr-enddot {
-    position: absolute;
-    left: 50%;
-    top: 116px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 2px solid var(--line);
-    background: var(--accent-solid);
-    box-shadow: 2px 2px 0 var(--shadow);
-    transform: translate(-50%, -50%);
-    transition: background 0.3s ease;
-  }
-  .hpr-mascot {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 28px;
-    height: 28px;
-    transform: translate(-50%, -50%);
-    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
-    transition: top 0.4s ease;
+  .timeline-heading {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--subtitle);
+    margin: 0 0 14px;
   }
   .hero-progress-text {
     flex: 1;
@@ -364,14 +359,6 @@
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-  }
-  .hero-clock {
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--subtitle);
-    margin-bottom: 4px;
   }
   .timeline-date {
     font-family: 'Nunito Sans', sans-serif;
@@ -434,6 +421,46 @@
     color: var(--orange);
     font-weight: 600;
   }
+  .next-each {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .next-each-item {
+    background: var(--card-bg);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .next-each-item img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .next-each-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--subtitle);
+  }
+  .next-each-date {
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .next-each-rel {
+    font-size: 0.8rem;
+    color: var(--subtitle);
+  }
+
   .icon-key {
     display: flex;
     flex-wrap: wrap;
@@ -481,12 +508,12 @@
     box-shadow: 1px 1px 0 var(--shadow);
   }
 
-  .table-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
+  .load-more {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 11px 10px;
+    font-size: 0.8rem;
   }
   .page-btn {
     font-family: var(--mono);
@@ -524,8 +551,8 @@
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--subtitle);
-    text-align: center;
-    flex: 1;
+    text-align: left;
+    margin-bottom: 10px;
   }
   .table-jump {
     display: flex;
@@ -596,6 +623,20 @@
     height: 100%;
     object-fit: contain;
   }
+  /* Food waste goes out every week, so it carries no information in a row;
+     mute it (table only, the "next 3" list stays full colour) so the weeks
+     with recycling / black bin stand out. */
+  table .bin-icon.food {
+    filter: saturate(0.4);
+    opacity: 0.65;
+  }
+  .th-weekly { color: color-mix(in srgb, var(--brand-contrast) 65%, var(--brand)); }
+  .th-note {
+    display: block;
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
   .bin-icon:hover {
     transform: scale(1.25) rotate(-8deg);
   }
@@ -650,12 +691,19 @@
 </head>
 <body>
 
+<nav class="breadcrumb" aria-label="Today and collection area">
+  <span class="crumb-today" id="todayCrumb"></span>
+  <span class="crumb-sep" aria-hidden="true">›</span>
+  <span>West Berkshire</span>
+  <span class="crumb-sep" aria-hidden="true">›</span>
+  <span class="crumb-here">Schedule 1</span>
+</nav>
+
 <div class="header-row">
   <div class="mascot-wrap" id="mascotWrap" role="button" tabindex="0" aria-label="Boop the bin">
     <img id="mascotImg" src="characters/food-full.png" alt="">
   </div>
   <div class="title-block">
-    <p class="eyebrow">West Berkshire · Schedule 1</p>
     <h1 id="titleEl" role="button" tabindex="0" aria-label="The Bindicator (wobble it)">The Bindicator</h1>
   </div>
   <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">
@@ -666,19 +714,17 @@
 
 <div class="next-card" id="nextCard"></div>
 
+<div class="next-each" id="nextEach" aria-label="Next collection of each bin"></div>
+
 <div class="icon-key">
-  <span class="icon-key-item"><img src="characters/food-icon.png" alt="">Food waste</span>
+  <span class="icon-key-item"><img src="characters/food-icon.png" alt="">Food waste (weekly)</span>
   <span class="icon-key-item"><img src="characters/recycling-icon.png" alt="">Recycling &amp; garden</span>
   <span class="icon-key-item"><img src="characters/black-icon.png" alt="">Black bin</span>
 </div>
 
 <button type="button" class="toggle-btn" onclick="toggleTable()">Show all dates ▾</button>
 <div id="tableWrap">
-  <div class="table-nav">
-    <button type="button" class="page-btn" id="pagePrevBtn" onclick="shiftTablePage(-1)" aria-label="Earlier dates">‹ Earlier</button>
-    <span class="page-label" id="pageLabel"></span>
-    <button type="button" class="page-btn" onclick="shiftTablePage(1)" aria-label="Later dates">Later ›</button>
-  </div>
+  <div class="page-label" id="pageLabel"></div>
   <div class="table-jump">
     <label for="jumpDateInput">Jump to date</label>
     <input type="date" id="jumpDateInput">
@@ -686,10 +732,11 @@
   </div>
   <table>
     <thead>
-      <tr><th>Date</th><th>Food</th><th>Recycling</th><th>Black bin</th></tr>
+      <tr><th>Date</th><th class="th-weekly">Food<span class="th-note">every week</span></th><th>Recycling</th><th>Black bin</th></tr>
     </thead>
     <tbody id="tableBody"></tbody>
   </table>
+  <button type="button" class="page-btn load-more" id="loadMoreBtn" onclick="loadMore()">Load 3 more months ▾</button>
 </div>
 
 <script>
@@ -816,18 +863,9 @@ function mascotFor(recycling, black) {
   return 'characters/food-full.png';
 }
 
-// Same precedence, but the small flat icon rather than the full illustration
-// — this one travels along the week-progress path, so it needs to read
-// clearly at ~30px rather than the detailed header artwork.
-function mascotIconFor(recycling, black) {
-  if (black) return 'characters/black-icon.png';
-  if (recycling) return 'characters/recycling-icon.png';
-  return 'characters/food-icon.png';
-}
-
 function nextCaption(days) {
   if (days === 0) return "Today · next up";
-  if (days === 1) return "Tomorrow · next up";
+  if (days === 1) return "Tomorrow · bins out tonight";
   return `In ${days} days · next up`;
 }
 
@@ -843,35 +881,20 @@ function weekProgress(now) {
   return Math.min(1, Math.max(0, elapsed / (7 * MS_PER_DAY)));
 }
 
-function fmtClock(now) {
-  const datePart = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  const timePart = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  return `${datePart} · ${timePart}`;
-}
-
 // Called both from init() (once the hero markup exists in the DOM) and from
 // a once-a-minute interval, so the clock/bar stay live without re-rendering
 // the whole card (which would re-trigger the bin-day confetti check).
 function updateWeekProgress() {
-  const now = new Date();
-  const fraction = weekProgress(now);
+  const fraction = weekProgress(new Date());
   const percent = Math.round(fraction * 100);
-
-  const clockEl = document.getElementById('heroClock');
-  if (clockEl) clockEl.textContent = fmtClock(now);
 
   const barEl = document.getElementById('weekProgress');
   if (barEl) barEl.setAttribute('aria-valuenow', percent);
 
-  // Matches the .hpr-track CSS: top offset 8px, track height 108px.
-  const RAIL_TOP = 8;
-  const RAIL_TRACK_HEIGHT = 108;
-  const filledPx = RAIL_TRACK_HEIGHT * fraction;
-
-  const fillEl = document.getElementById('hprFill');
-  const mascotImg = document.getElementById('hprMascot');
-  if (fillEl) fillEl.style.height = `${filledPx}px`;
-  if (mascotImg) mascotImg.style.top = `${RAIL_TOP + filledPx}px`;
+  const fillEl = document.getElementById('accentFill');
+  if (fillEl) fillEl.style.setProperty('--rest', `${100 - fraction * 100}%`);
+  const markerEl = document.getElementById('accentMarker');
+  if (markerEl) markerEl.style.setProperty('--pos', `${fraction * 100}%`);
 }
 
 function buildTimelineItem(entry, isNext, today) {
@@ -880,15 +903,8 @@ function buildTimelineItem(entry, isNext, today) {
     return `
       <div class="timeline-item is-next">
         <span class="timeline-dot"></span>
-        <div class="hero-progress" id="weekProgress" role="progressbar" aria-label="Progress through the week to bin day" aria-valuemin="0" aria-valuemax="100">
-          <div class="hero-progress-rail">
-            <div class="hpr-track"></div>
-            <div class="hpr-fill" id="hprFill"></div>
-            <div class="hpr-enddot"></div>
-            <img id="hprMascot" class="hpr-mascot" src="characters/food-icon.png" alt="">
-          </div>
+        <div class="hero-progress">
           <div class="hero-progress-text">
-            <div class="hero-clock" id="heroClock"></div>
             <div class="timeline-date">${fmtDateShort(entry.d)}</div>
             <div class="timeline-caption">${nextCaption(days)}</div>
           </div>
@@ -909,6 +925,44 @@ function buildTimelineItem(entry, isNext, today) {
     </div>`;
 }
 
+function relDays(days) {
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days < 14) return `In ${days} days`;
+  return `In ${Math.round(days / 7)} weeks`;
+}
+
+// The black bin's three-week cycle is the one people lose track of, so show
+// the next date for each of the two non-weekly bins at a glance.
+function renderNextEach(today) {
+  const isBinDay = today.getDay() === CYCLE_ANCHOR.getDay();
+  // Start from tomorrow: on bin day the hero card already covers today, so
+  // the useful answer is the *following* collection of each.
+  const from = new Date(today);
+  from.setDate(from.getDate() + 1);
+  const rows = generateSchedule(from, addMonths(today, 2));
+  const nextRec = rows.find(r => r[1]);
+  const nextBlack = rows.find(r => r[2]);
+  const item = (row, icon, label) => {
+    if (!row) return '';
+    const d = new Date(row[0] + 'T00:00:00');
+    const days = Math.round((d.getTime() - today.getTime()) / MS_PER_DAY);
+    return `<div class="next-each-item">
+      <img src="${icon}" alt="">
+      <div>
+        <div class="next-each-label">${label}</div>
+        <div class="next-each-date">${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+        <div class="next-each-rel">${relDays(days)}</div>
+      </div>
+    </div>`;
+  };
+  document.getElementById('nextEach').innerHTML =
+    item(nextRec, 'characters/recycling-icon.png', isBinDay ? 'Then recycling' : 'Next recycling') +
+    item(nextBlack, 'characters/black-icon.png', isBinDay ? 'Then black bin' : 'Next black bin');
+}
+
+let renderedDay = null;
+
 function init() {
   const today = new Date();
   today.setHours(0,0,0,0);
@@ -928,22 +982,26 @@ function init() {
     card.style.setProperty('--accent-solid', stops[stops.length - 1]);
     document.getElementById('mascotImg').src = mascotFor(next.recycling, next.black);
     card.innerHTML = `
-      <div class="accent-bar"></div>
+      <div class="accent-bar" id="weekProgress" role="progressbar" aria-label="Progress through the week to bin day" aria-valuemin="0" aria-valuemax="100">
+        <div class="accent-fill" id="accentFill"></div>
+        <div class="accent-marker" id="accentMarker"></div>
+      </div>
       ${isToday ? '<div class="today-banner">🚛 IT\'S BIN DAY! Bins out by 6am 🚛</div>' : ''}
+      <div class="timeline-heading">Next 3 collections</div>
       <div class="timeline">
         ${upcoming.map((entry, i) => buildTimelineItem(entry, i === 0, today)).join('')}
       </div>
     `;
-    const hprMascot = document.getElementById('hprMascot');
-    if (hprMascot) {
-      hprMascot.src = mascotIconFor(next.recycling, next.black);
-    }
     mascotWrap.classList.toggle('celebrate', isToday);
     if (isToday) launchConfetti();
   } else {
     card.innerHTML = '<div class="timeline-caption">No dates loaded</div>';
   }
 
+  document.getElementById('todayCrumb').textContent =
+    'Today · ' + today.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  renderNextEach(today);
+  renderedDay = today.getTime();
   updateWeekProgress();
 
   document.getElementById('jumpDateInput').min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -954,8 +1012,10 @@ function init() {
 // The table shows one rolling window at a time rather than the whole future —
 // pagination keeps the DOM small, and "Jump to date" generates whichever
 // window is needed on demand since the schedule itself has no fixed end.
-const PAGE_MONTHS = 3;
+const DEFAULT_MONTHS = 6;   // how far ahead the table reaches initially
+const LOAD_MORE_MONTHS = 3; // added each time "Load more" is pressed
 let tablePageStart = null;
+let tableMonths = DEFAULT_MONTHS;
 let tableMinStart = null;
 
 function renderTablePage(startDate) {
@@ -964,7 +1024,7 @@ function renderTablePage(startDate) {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const pageEnd = addMonths(startDate, PAGE_MONTHS);
+  const pageEnd = addMonths(startDate, tableMonths);
   const rows = generateSchedule(startDate, new Date(pageEnd.getTime() - MS_PER_DAY));
 
   const tbody = document.getElementById('tableBody');
@@ -980,17 +1040,20 @@ function renderTablePage(startDate) {
   }).join('');
 
   document.getElementById('pageLabel').textContent =
-    `${fmtMonthYear(startDate)} – ${fmtMonthYear(pageEnd)}`;
-  document.getElementById('pagePrevBtn').disabled = tableMinStart && startDate.getTime() <= tableMinStart.getTime();
+    `Showing ${fmtMonthYear(startDate)} – ${fmtMonthYear(pageEnd)}`;
 }
 
-function shiftTablePage(direction) {
-  renderTablePage(addMonths(tablePageStart || tableMinStart || new Date(), direction * PAGE_MONTHS));
+// Appends rather than paging: the table just grows downwards, so there's no
+// need to hunt for the "later" button at the top after scrolling.
+function loadMore() {
+  tableMonths += LOAD_MORE_MONTHS;
+  renderTablePage(tablePageStart || tableMinStart || new Date());
 }
 
 function jumpToDate() {
   const input = document.getElementById('jumpDateInput');
   if (!input.value) return;
+  tableMonths = DEFAULT_MONTHS;
   renderTablePage(new Date(input.value + 'T00:00:00'));
 }
 
@@ -1089,7 +1152,18 @@ document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 
 applyTheme(currentTheme());
 init();
-setInterval(updateWeekProgress, 60000);
+// Re-render fully when the date changes (app left open overnight), otherwise
+// just tick the progress bar.
+setInterval(() => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (today.getTime() !== renderedDay) {
+    tablePageStart = null;
+    init();
+  } else {
+    updateWeekProgress();
+  }
+}, 60000);
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
